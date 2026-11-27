@@ -57,7 +57,7 @@ REGIONS = [("NORTH AMERICA", 8, (20, 33, 61)), ("EUROPE", 12, (185, 28, 28)),
            ("MIDDLE EAST", 8, (176, 132, 30)), ("ASIA", 6, (46, 110, 90)),
            ("AFRICA", 1, (120, 70, 140)), ("OCEANIA", 2, (40, 120, 70)),
            ("S. AMERICA", 1, (200, 90, 30))]
-UTC = [("07:45", "Bangkok blast"), ("08:04", "Norse grounds fleet"),
+UTC = [("07:45", "Bangkok blast"), ("07:50", "Norse grounds fleet"),
        ("09:30", "UK migration data"), ("13:30", "NBC parade update"),
        ("14:00", "Gukesh Game 3"), ("15:00", "NYC wind warning")]
 HEROES = [
@@ -69,10 +69,10 @@ HEROES = [
     {"n": 2, "tag": "C", "art": "india", "kicker": "MUMBAI  \u00b7  18TH ANNIVERSARY",
      "head": "INDIA MARKS 18 YEARS SINCE 26/11",
      "deck": "Mumbai remembers the 2008 attacks that killed 166 people, with tributes at the Taj and CST on the 18th anniversary.",
-     "why": "WHY IT MATTERS: The date still defines India's security politics \u2014 and the region's.",
+     "why": "WHY IT MATTERS: The date still defines India's security politics \u2014 and the region's security politics.",
      "src": "Reuters / AP"},
     {"n": 3, "tag": "C", "art": "chess", "kicker": "GENEVA  \u00b7  WORLD CHAMPIONSHIP",
-     "head": "GUKESH'S RIO GAMBIT HOLDS GAME 3",
+     "head": "GUKESH'S RIO VARIATION HOLDS GAME 3",
      "deck": "The champion springs the rare Rio de Janeiro Variation; a 60-move draw in Geneva leaves the match level 1.5\u20131.5.",
      "why": "WHY IT MATTERS: The youngest title match in history is dead even after three games.",
      "src": "Chess.com"},
@@ -142,9 +142,9 @@ ALSO = [
     ("C", "Spain heads to snap election on Sunday", "Reuters", False),
     ("C", "Philadelphia parade also cancelled", "AP", False),
     ("C", "Brent holds at $93.8 amid Hormuz tension", "Reuters", False),
-    ("C", "Gold at $3,572, down 8% in a month", "Reuters", False),
+    ("C", "Gold falls to $3,572/oz, down 0.2% on Thursday", "Reuters", False),
     ("C", "Nvidia slides 3.91% to $149.30", "Reuters", False),
-    ("C", "Couple killed in Kharkiv; 18 hurt in Kryvyi Rih", "Reuters", False),
+    ("C", "Couple killed in Kharkiv drone strike", "Reuters", False),
     ("C", "UN rights chief warns of atrocity risk in Gaza", "Reuters", False),
 ]
 DATECHECK = [
@@ -291,7 +291,6 @@ CONTINENTS = [
 
 def draw_map(draw, img, x0, y0, w, h):
     draw.rectangle([x0, y0, x0 + w, y0 + h], fill=(232, 222, 196), outline=NAVY, width=2)
-    draw.text((x0 + 8, y0 + 4), "THE WORLD  \u00b7  13 STORIES PINNED", font=f_sans(10, True), fill=NAVY)
     mx0, my0, mw, mh = x0 + 6, y0 + 22, w - 12, h - 28
     def proj(lon, lat):
         return (mx0 + (lon + 168) / 358.0 * mw, my0 + (72 - lat) / 128.0 * mh)
@@ -303,8 +302,11 @@ def draw_map(draw, img, x0, y0, w, h):
         for gy in range(my0, my0 + mh, 7):
             if px[gx, gy][:3] == TAN:
                 draw.ellipse([gx - 1, gy - 1, gx + 1, gy + 1], fill=TAN_D)
+    # header AFTER polygons: North America polygon tops out above my0 and
+    # used to paint over the "13" in the title
+    draw.text((x0 + 8, y0 + 4), "THE WORLD  \u00b7  13 STORIES PINNED", font=f_sans(10, True), fill=NAVY)
     # pins: true position, small leader nudge where neighbours crowd
-    nudge = {4: (-9, 9), 7: (10, -9), 3: (-8, -8), 11: (9, 8)}
+    nudge = {4: (-9, 9), 7: (10, -9), 3: (-8, -8), 11: (9, 8), 9: (-16, -14), 12: (6, -6)}
     for n, (lon, lat, side) in sorted(PINS.items()):
         px_, py_ = proj(lon, lat)
         dx, dy = nudge.get(n, (0, 0))
@@ -449,7 +451,7 @@ def draw_bottom(img, d, y0):
         yy = yy0
         for tag, text, src, is25 in ALSO[ci::2]:
             line = "[%s] %s" % (tag, text)
-            for ln in fit(d, line, f_sans(10), colw, 1):
+            for ln in fit(d, line, f_sans(10), colw, 2):
                 d.text((rx + ci * (colw + 10), yy), ln, font=f_sans(10), fill=INK)
                 yy += 11
             sub = ("25 Nov  \u00b7  " if is25 else "") + src
