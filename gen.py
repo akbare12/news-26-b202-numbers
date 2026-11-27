@@ -53,8 +53,8 @@ def center(draw, y, text, font, fill, x0=0, x1=W):
 STRIP = [("166", "MUMBAI KILLED 2008"), ("18 YRS", "SINCE 26/11"),
          ("60 MPH", "NYC WIND GUSTS"), ("1M", "ORBITAL SATELLITES"),
          ("430", "CV90 VEHICLES"), ("\u00a38BN", "BABCOCK ORDER")]
-REGIONS = [("NORTH AMERICA", 8, (20, 33, 61)), ("EUROPE", 12, (185, 28, 28)),
-           ("MIDDLE EAST", 8, (176, 132, 30)), ("ASIA", 6, (46, 110, 90)),
+REGIONS = [("NORTH AMERICA", 9, (20, 33, 61)), ("EUROPE", 12, (185, 28, 28)),
+           ("MIDDLE EAST", 7, (176, 132, 30)), ("ASIA", 6, (46, 110, 90)),
            ("AFRICA", 1, (120, 70, 140)), ("OCEANIA", 2, (40, 120, 70)),
            ("S. AMERICA", 1, (200, 90, 30))]
 UTC = [("07:45", "Bangkok blast"), ("07:50", "Norse grounds fleet"),
@@ -90,10 +90,10 @@ CARDS = [
      "head": "BOGOR MINE FLOOD: 13 DEAD, 13 MISSING",
      "deck": "Illegal gold mine floods 100m underground after heavy rain.",
      "src": "Reuters / AP"},
-    {"n": 7, "tag": "C", "art": "court", "reg": "MIDDLE EAST",
-     "head": "JUDGE URGES DROPPING NETANYAHU BRIBERY CHARGE",
-     "deck": "Court recommends prosecutors drop Case 4000, the PM's only bribery count.",
-     "src": "Al Jazeera"},
+    {"n": 7, "tag": "C", "art": "capitol", "reg": "NORTH AMERICA",
+     "head": "TRUMP DEMANDS PROBE INTO GDP DATA",
+     "deck": "Trump demands an investigation into US GDP data.",
+     "src": "Reuters"},
     {"n": 8, "tag": "C", "art": "nuke", "reg": "ASIA",
      "head": "KIM TOURS NUCLEAR PLANT, PUSHES TACTICAL ARMS",
      "deck": "Kim Jong Un visits a nuclear-materials plant, urges tactical nuclear use.",
@@ -129,8 +129,10 @@ ALSO = [
     ("CL", "Ukraine drones damage 5 jets at Savasleyka", "Kyiv Independent", True),
     ("CL", "UKMTO: blast near tanker west of Dubai", "UKMTO", True),
     ("CL", "FCC clears SpaceX 1m orbital data satellites", "NPR", True),
-    ("C", "Trump demands probe into GDP data", "Reuters", False),
+    # r2 layout: Case 4000 is 2 lines; in col 0 it pushed the last source line
+    # into the HOW SURE box, so it sits at idx 9 (col 1) with Iraq PM at idx 8.
     ("C", "Iraq PM cracks down on two armed factions", "Reuters", False),
+    ("R", "Judge urges prosecutors to drop Netanyahu bribery charge. 25 Nov", "Al Jazeera", True),
     ("C", "Australia-Fiji treaties enter into force", "Fiji MFA", False),
     ("C", "US, Qatar to help Venezuela clear arrears", "Reuters", False),
     ("C", "Schaeffler sells 6.5% of Indian unit, $330m", "Reuters", False),
@@ -159,7 +161,7 @@ DATECHECK = [
 # pins: story number -> (lon, lat, label side)
 PINS = {1: (-74.0, 40.7, "l"), 2: (72.8, 19.1, "r"), 3: (6.14, 46.2, "l"),
         4: (34.4, 31.4, "l"), 5: (30.5, 50.4, "r"), 6: (106.8, -6.6, "r"),
-        7: (35.2, 31.8, "r"), 8: (125.75, 39.0, "l"), 9: (-0.1, 51.5, "l"),
+        8: (125.75, 39.0, "l"), 9: (-0.1, 51.5, "l"),
         10: (100.5, 13.75, "l"), 11: (6.96, 50.94, "r"), 12: (10.75, 59.9, "r"),
         13: (44.2, 15.35, "l")}
 BANNED = ["10things", "world now", "bangchak", "nato awacs", "wto panel",
@@ -229,6 +231,15 @@ def scene(draw, kind, x0, y0, w, h):
             draw.rectangle([px, y0 + 16, px + 12, y0 + h - 8], fill=CREAM)
         draw.polygon([(x0 + 8, y0 + 16), (x0 + w - 8, y0 + 16), (cx, y0 + 2)], fill=RED)
         draw.rectangle([x0 + 10, y0 + h - 8, x0 + w - 10, y0 + h], fill=CREAM)
+    elif kind == "capitol":
+        draw.rectangle([x0 + 14, y0 + h - 8, x0 + w - 14, y0 + h], fill=TAN)
+        draw.rectangle([x0 + 20, y0 + h - 14, x0 + w - 20, y0 + h - 8], fill=CREAM)
+        for i in range(5):
+            px = x0 + 34 + i * 26
+            draw.rectangle([px, y0 + 22, px + 10, y0 + h - 14], fill=CREAM)
+        draw.rectangle([x0 + 20, y0 + 18, x0 + w - 20, y0 + 24], fill=CREAM)
+        draw.pieslice([cx - 26, y0 + 2, cx + 26, y0 + 34], 180, 360, fill=GOLD)
+        draw.rectangle([cx - 2, y0, cx + 2, y0 + 5], fill=GOLD)
     elif kind == "nuke":
         draw.ellipse([cx - 16, y0 + 6, cx + 16, y0 + 38], fill=(255, 200, 60), outline=RED, width=2)
         for a in range(3):
@@ -304,9 +315,9 @@ def draw_map(draw, img, x0, y0, w, h):
                 draw.ellipse([gx - 1, gy - 1, gx + 1, gy + 1], fill=TAN_D)
     # header AFTER polygons: North America polygon tops out above my0 and
     # used to paint over the "13" in the title
-    draw.text((x0 + 8, y0 + 4), "THE WORLD  \u00b7  13 STORIES PINNED", font=f_sans(10, True), fill=NAVY)
+    draw.text((x0 + 8, y0 + 4), "THE WORLD  \u00b7  12 STORIES PINNED", font=f_sans(10, True), fill=NAVY)
     # pins: true position, small leader nudge where neighbours crowd
-    nudge = {4: (-9, 9), 7: (10, -9), 3: (-8, -8), 11: (9, 8), 9: (-16, -14), 12: (6, -6)}
+    nudge = {4: (-9, 9), 3: (-8, -8), 11: (9, 8), 9: (-16, -14), 12: (6, -6)}
     for n, (lon, lat, side) in sorted(PINS.items()):
         px_, py_ = proj(lon, lat)
         dx, dy = nudge.get(n, (0, 0))
@@ -489,6 +500,13 @@ def checks():
     for tag, text, src, is25 in ALSO:
         if is25:
             assert src not in ("10things.news", "WORLD NOW")
+    # r2: 25 Nov Case 4000 must never be a card; in ALSO it must carry "25 Nov"
+    card_text = " ".join(c["head"] + " " + c["deck"] for c in CARDS).lower()
+    assert "case 4000" not in card_text and "bribery" not in card_text, "25 Nov story as card"
+    assert "netanyahu" not in card_text, "Netanyahu must not be a card"
+    also_net = [t for _, t, _, _ in ALSO if "netanyahu" in t.lower()]
+    assert len(also_net) == 1 and "25 nov" in also_net[0].lower(), "Case 4000 in ALSO must carry 25 Nov"
+    assert len(PINS) == 12 and 7 not in PINS, "map must have 12 pins, no pin 7"
 
 def full():
     checks()

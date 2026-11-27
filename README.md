@@ -8,7 +8,7 @@ A newspaper front page summing up world news on **Thursday 26 November 2026**:
 three heroes (Macy's 100th Thanksgiving parade postponed by weather, India
 marking 18 years since the 26/11 Mumbai attacks, and Gukesh's Game 3 draw
 against Sindarov in the World Chess Championship), ten more stories, a
-25-item ALSO list, a dotted world map with 13 numbered pins, and a DATE CHECK
+25-item ALSO list, a dotted world map with 12 numbered pins, and a DATE CHECK
 box listing the stories deliberately left out.
 
 ## How it is built
